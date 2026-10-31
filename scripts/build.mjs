@@ -1,0 +1,10 @@
+import { build } from 'esbuild';
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('../', import.meta.url));
+await mkdir(new URL('../.build/', import.meta.url), { recursive: true });
+await build({ absWorkingDir: root, entryPoints: ['src/main.ts'], outfile: 'main.js', bundle: true, platform: 'browser', target: 'es2020', format: 'cjs', external: ['obsidian'], sourcemap: false, banner: { js: '/* Research Desk. Independent Obsidian plugin; MIT. */' } });
+await build({ absWorkingDir: root, entryPoints: ['src/core.ts'], outfile: '.build/core.cjs', bundle: true, platform: 'node', format: 'cjs' });
+await build({ absWorkingDir: root, entryPoints: ['src/demo.ts'], outfile: '.build/demo.cjs', bundle: true, platform: 'node', format: 'cjs' });
+await build({ absWorkingDir: root, entryPoints: ['src/preview.ts'], outfile: '.build/preview.js', bundle: true, platform: 'browser', target: 'es2022', format: 'esm' });
+console.log('Built independent plugin and shared-renderer preview.');

@@ -1,0 +1,28 @@
+{
+  "name": "ljh-research-desk",
+  "version": "0.3.0",
+  "private": true,
+  "description": "A local-first Obsidian workbench for academic papers, evidence-aware reading progress and practical reading plans.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/build.mjs && node --test tests/*.test.cjs",
+    "preview": "node scripts/preview.mjs",
+    "test:ui": "node scripts/ui-test.mjs",
+    "audit:vault": "node scripts/audit-vault.mjs",
+    "package": "node scripts/package.mjs",
+    "test:style": "node scripts/style-test.mjs",
+    "demo:vault": "node scripts/create-demo-vault.mjs",
+    "test:native": "node scripts/native-acceptance.mjs",
+    "screenshots:native": "node scripts/native-gallery.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "0.28.2",
+    "js-yaml": "4.3.2",
+    "obsidian": "1.14.4",
+    "playwright-core": "1.58.2",
+    "typescript": "5.9.3"
+  }
+}

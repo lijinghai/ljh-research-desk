@@ -1,0 +1,10 @@
+{
+  "id": "ljh-vln-research-desk",
+  "name": "Research Desk",
+  "version": "0.3.0",
+  "minAppVersion": "1.8.0",
+  "description": "A local-first Obsidian workbench for academic papers, evidence-aware reading progress and practical reading plans.",
+  "author": "Lijinghai",
+  "isDesktopOnly": true,
+  "authorUrl": "https://github.com/lijinghai"
+}

@@ -1,0 +1,48 @@
+# Dependencies and generated output
+node_modules/
+.build/
+dist/
+main.js
+main.js.map
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+
+# Private vault state, configuration and local-only evidence
+.private/
+.obsidian/
+data.json
+private-snapshot.json
+*-protected.json
+.env
+.env.*
+!.env.example
+*.local
+*.pdf
+
+# Credentials and signing material
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+auth*.json
+*.token
+
+# Never keep repository-local backups
+*.bak
+*_bak.*
+*.backup
+backup*.ps1
+backup*.bat
+backup*.cmd
+backup*.sh
+backup*.py
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
