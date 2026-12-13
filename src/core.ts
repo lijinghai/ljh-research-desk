@@ -18,7 +18,7 @@ export interface Snapshot { papers: Paper[]; plan: PlanRow[]; issues: string[] }
 export interface Document { path: string; text?: string }
 export interface DeskData {
   version: 1; paths: Paths; records: Record<string, ReadingRecord>; history: { id: string; at: string }[];
-  plan: PlanRow[] | null; minutes: number; start: string; openOnStartup: boolean;
+  plan: PlanRow[] | null; minutes: number; start: string; openOnStartup: boolean; pinnedPaper: string;
 }
 export const DEFAULT_PATHS: Paths = { library: '', tasks: '', notes: '', plan: '' };
 export const text = (v: unknown): string => typeof v === 'string' || typeof v === 'number' ? String(v) : '';
@@ -26,6 +26,7 @@ const cleanPath = (s: string) => s.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
 export function validFolder(s: string): boolean {
   return !!s.trim() && !/^(?:[A-Za-z][A-Za-z0-9+.-]*:|\/|\\)/.test(s) && !s.replace(/\\/g, '/').split('/').some(x => x === '..' || x === '.');
 }
+export const validPaperPath = (s: string) => validFolder(s) && /\.pdf$/i.test(s);
 export const within = (path: string, folder: string) => !!folder && path.startsWith(cleanPath(folder) + '/');
 export function finite(v: unknown, min: number, max: number): number | null {
   if (v == null || v === '' || typeof v === 'boolean') return null;
@@ -38,7 +39,7 @@ export function localDate(now = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 export function emptyData(): DeskData {
-  return { version: 1, paths: { ...DEFAULT_PATHS }, records: {}, history: [], plan: null, minutes: 75, start: localDate(), openOnStartup: false };
+  return { version: 1, paths: { ...DEFAULT_PATHS }, records: {}, history: [], plan: null, minutes: 75, start: localDate(), openOnStartup: false, pinnedPaper: '' };
 }
 export function validateRecord(value: Partial<ReadingRecord>): ReadingRecord {
   if (!STAGES.includes(value.stage as Stage)) throw new Error('请选择有效的阅读阶段');
@@ -57,6 +58,7 @@ export function hydrate(raw: unknown): DeskData {
   if (!raw || typeof raw !== 'object') return d;
   const v = raw as Record<string, any>;
   d.openOnStartup = v.openOnStartup === true;
+  if (typeof v.pinnedPaper === 'string' && validPaperPath(v.pinnedPaper)) d.pinnedPaper = cleanPath(v.pinnedPaper);
   for (const k of Object.keys(d.paths) as (keyof Paths)[]) {
     const p = text(v.paths?.[k]); if (!p || validFolder(p)) d.paths[k] = cleanPath(p);
   }
@@ -185,6 +187,15 @@ export function comparePapersNewestFirst(a: Paper, b: Paper): number {
 }
 export function recommend(papers: Paper[], _plan: PlanRow[], topic: string): Paper[] {
   return papers.filter(p => (!topic || p.topic === topic) && !['已读完', '暂缓', '旧完成待复核'].includes(p.stage)).sort(comparePapersNewestFirst);
+}
+const archiveName = /^(?:\d+[-_ ]*)?(?:归档|archiv(?:e|es|ed))$/i;
+export function recommendForHome(papers: Paper[], topic: string, pinnedPaper: string): Paper[] {
+  // 置顶只调整合格候选的顺序，不绕过阅读状态或当前主线；馆藏和排程不受影响。
+  const queue = recommend(papers, [], topic).filter(p => p.stage !== '整理笔记' &&
+    (archiveName.test(topic) || (!archiveName.test(p.topic) && !p.id.split('/').slice(0, -1).some(part => archiveName.test(part)))));
+  const index = queue.findIndex(p => p.id === pinnedPaper);
+  if (index > 0) queue.unshift(...queue.splice(index, 1));
+  return queue;
 }
 export function searchPapers(papers: Paper[], query: string, lane = '', topic = '', material = ''): Paper[] {
   const q = query.trim().normalize('NFKC').toLocaleLowerCase();

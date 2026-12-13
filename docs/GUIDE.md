@@ -11,6 +11,7 @@ Open Research Desk → **设置**. All four paths are **vault-relative**, withou
 | 精读笔记目录 | No | Reads Markdown notes linking indexed PDFs |
 | 阅读时间线 Markdown 文件 | No | Imports the seven-column table shown below |
 | 启动时打开阅读主页 | No | Defaults off; when enabled reuses an existing desk tab |
+| 首页置顶论文（可空） | No | Exact vault-relative path to a PDF in the saved library. Choose 保存置顶; save an empty value to restore year-first recommendations |
 | 自动识别 | No | Fills candidate paths; does not save until you choose 保存路径 |
 
 Settings are also available under Obsidian Settings → Community Plugins → Research Desk. The in-desk dialog exposes the same fields; [actual capture](images/screenshots/13-library-settings.png).
@@ -48,8 +49,8 @@ Local PNG/JPEG/WebP wikilinks can supply a card image. Excalidraw links can open
 
 ## Reading workflow
 
-1. Choose a research focus; the queue skips 已读完, 暂缓 and 旧完成待复核.
-2. The queue is **publication-year descending**, then natural title order; unknown years come last. It does not know significance, quality, exact publication day or your real difficulty.
+1. Choose a research focus. The homepage queue skips 已读完, 整理笔记, 暂缓 and 旧完成待复核. Archive topics and archive folders stay out of recommendations unless you explicitly choose an archive topic.
+2. An eligible pin appears first; the remaining papers are **publication-year descending**, then natural title order. Unknown years come last. A pin never overrides stage or topic filters and does not affect the library order or generated plan.
 3. Use **先速览** for existing metadata, then open the native PDF or linked note.
 4. Use **记录阅读** to confirm a stage, optional percentage/page, position, question, evidence, takeaway and next action.
 5. **接着读 · p.N** opens that manually saved page in Obsidian’s native PDF reader.

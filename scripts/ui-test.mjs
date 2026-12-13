@@ -84,6 +84,22 @@ try {
     await page.goto(url + '/?fail-save'); await page.getByRole('button', { name: '记下读到哪里', exact: true }).click(); await page.getByRole('button', { name: '保存独立阅读记录', exact: true }).click(); await page.getByRole('alert').getByText('模拟磁盘写入失败', { exact: false }).waitFor(); assert.equal(await page.locator('dialog[open]').count(), 1); await page.keyboard.press('Escape');
   });
   await check('empty vault onboarding renders without crashes', async () => { await page.goto(url + '/?empty'); await page.getByRole('heading', { name: '先连接你的文献库' }).waitFor(); assert.equal(await page.locator('.vln-paper').count(), 0); });
+  await check('pinned recommendation advances after completion and stays absent on reload', async () => {
+    await page.evaluate(() => localStorage.setItem('ljh-vln-demo-v1', JSON.stringify({ pinnedPaper: 'Papers/地球科学/2025-Climate-Signals.pdf' })));
+    await page.goto(url);
+    const card = page.locator('.vln-hero');
+    await card.getByText('手动置顶下一篇', { exact: false }).waitFor();
+    assert.equal(await card.locator('h2').textContent(), '2025 Climate Signals');
+    assert.deepEqual(await page.locator('.vln-next-item h3').allTextContents(), ['2026 Evidence Notes', '2025 Genomics Primer']);
+    await card.screenshot({ path: new URL('pinned-home.png', imageDir).pathname.replace(/^\/(\w:)/, '$1') });
+    await card.getByRole('button', { name: '记录阅读', exact: true }).click();
+    await page.getByLabel('本人确认的阅读阶段').selectOption('已读完');
+    await page.getByRole('button', { name: '保存独立阅读记录', exact: true }).click();
+    await card.getByRole('heading', { name: '2026 Evidence Notes' }).waitFor();
+    await page.reload();
+    await card.getByRole('heading', { name: '2026 Evidence Notes' }).waitFor();
+    assert.ok(!(await page.locator('.vln-next-item h3').allTextContents()).includes('2025 Climate Signals'));
+  });
   await page.evaluate(() => localStorage.clear()); await page.goto(url); await page.locator('.vln-paper').first().waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await check('390px responsive layout has no page-level horizontal overflow', async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true));

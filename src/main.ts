@@ -1,5 +1,5 @@
 import { App, debounce, ItemView, Modal, Notice, parseYaml, Plugin, PluginSettingTab, Setting, TFile, WorkspaceLeaf, normalizePath } from 'obsidian';
-import { buildSnapshot, DeskData, detectPaths, Document, hydrate, Paths, ReadingRecord, PlanRow, Snapshot, validFolder } from './core';
+import { buildSnapshot, DeskData, detectPaths, Document, hydrate, Paths, ReadingRecord, PlanRow, Snapshot, validFolder, validPaperPath, within } from './core';
 import { mountDesk } from './dashboard';
 
 const VIEW_TYPE = 'ljh-vln-research-desk-view';
@@ -72,6 +72,17 @@ export default class ResearchDeskPlugin extends Plugin {
     const old = this.data.openOnStartup; this.data.openOnStartup = enabled;
     try { await this.persist(); } catch (e) { this.data.openOnStartup = old; throw e; }
   }
+  async savePinnedPaper(path: string) {
+    if (path && !validPaperPath(path)) throw new Error('请填写 Vault 内的 PDF 相对路径');
+    const id = path ? normalizePath(path) : '';
+    if (id && (!within(id, this.data.paths.library) || !(this.app.vault.getAbstractFileByPath(id) instanceof TFile))) {
+      throw new Error('未找到该 PDF，请核对已保存的论文库路径');
+    }
+    const old = this.data.pinnedPaper;
+    this.data.pinnedPaper = id;
+    try { await this.persist(); } catch (e) { this.data.pinnedPaper = old; throw e; }
+    this.refreshViews();
+  }
 }
 class ResearchDeskView extends ItemView {
   snapshot?: Snapshot;
@@ -105,6 +116,15 @@ class ResearchDeskView extends ItemView {
     } catch (e) { if (!this.closed) new Notice('文献索引失败：' + (e as Error).message); }
   }
 }
+function pinSetting(container: HTMLElement, plugin: ResearchDeskPlugin, close?: () => void) {
+  let path = plugin.data.pinnedPaper;
+  new Setting(container).setName('首页置顶论文（可空）').setDesc('填库内 PDF 的 Vault 相对路径。标为已读完后自动换下一篇；留空按年份推荐。')
+    .addText(t => t.setPlaceholder('Papers/主题/论文.pdf').setValue(path).onChange(value => path = value.trim()))
+    .addButton(b => b.setButtonText('保存置顶').onClick(async () => {
+      try { await plugin.savePinnedPaper(path); new Notice(path ? '已保存首页置顶设置' : '已恢复按年份推荐'); close?.(); }
+      catch (e) { new Notice((e as Error).message); }
+    }));
+}
 function pathForm(container: HTMLElement, plugin: ResearchDeskPlugin, close?: () => void) {
   container.classList.add('ljh-research-settings');
   const draft = { ...plugin.data.paths }, labels: Record<keyof Paths, string> = { library: '论文 PDF 根目录', tasks: '阅读任务目录（可空）', notes: '精读笔记目录（可空）', plan: '阅读时间线 Markdown 文件（可空）' };
@@ -119,6 +139,7 @@ function pathForm(container: HTMLElement, plugin: ResearchDeskPlugin, close?: ()
     try { if (!draft.library) throw new Error('请先选择论文 PDF 根目录'); if (!plugin.app.vault.getAbstractFileByPath(draft.library)) throw new Error('论文目录不存在，请核对相对路径'); await plugin.savePaths(draft); new Notice('已保存独立插件配置'); close?.(); }
     catch (e) { new Notice((e as Error).message); }
   }));
+  pinSetting(container, plugin, close);
 }
 class PathModal extends Modal {
   constructor(app: App, private plugin: ResearchDeskPlugin) { super(app); }

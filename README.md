@@ -24,7 +24,7 @@ Know what to read next, resume where you stopped, and keep questions beside evid
 
 A paper library should answer more than “what did I save?”
 
-- **What should I read next?** Choose any research topic and see a transparent, newest-year-first queue.
+- **What should I read next?** Choose a research topic, or pin an eligible paper above the newest-year-first queue. The desk moves on when you mark it done.
 - **Where did I stop?** Record a page and return to it in Obsidian’s PDF reader.
 - **What did I actually learn?** Save a question, page-linked evidence, a takeaway and a next action.
 - **When will I read it?** Keep your Markdown timeline or generate a practical weekday plan.
@@ -40,7 +40,7 @@ Built for **academic literature across disciplines**, from humanities and social
 | Find your evidence | Search indexed metadata, questions and evidence; filter by topic, stage or available material |
 | Honest progress | Six explicit stages, optional percentage and page; opening a PDF is not completing it |
 | Reading timeline | Import a seven-column Markdown table; generate, export or restore a separate plan |
-| Research focus | Any topic; known publication years descending, same-year titles ordered naturally |
+| Research focus | Any topic, an optional homepage pin, automatic fallback by year and title; default recommendations skip archives and completed reads |
 | Your Obsidian | Warm orange light/dark design and narrow desktop panes; optional startup homepage |
 | Local ownership | No account, API key, telemetry or required cloud service; no Xove or Dataview dependency |
 
@@ -55,6 +55,14 @@ Built for **academic literature across disciplines**, from humanities and social
 ![Four-phase Markdown reading timeline](docs/images/screenshots/02-timeline.png)
 
 Workday budget: **60–90 minutes**. Generated plans allocate a fixed 180-minute first pass per paper, skip completed/paused/review-needed items, and leave weekends for review. They can extend beyond four weeks. This is a scheduling heuristic, **not an AI difficulty estimate**.
+
+### Pick the next paper yourself
+
+Under **设置 → 首页置顶论文（可空）**, save a vault-relative PDF path. The pin respects your selected topic and reading stage. The homepage and “what to read next” skip finished papers (including those being written up), paused papers, and legacy completions needing review. Archives stay in the library and are opt-in as a research focus; the reading timeline is unchanged.
+
+![Shared-renderer preview showing a manually pinned fictional paper](docs/images/screenshots/pinned-home-preview.png)
+
+*Browser capture of the shared renderer with fictional data; not a personal vault capture.*
 
 ### See the library your way
 
@@ -117,6 +125,8 @@ npm run package
 Node.js 22+ recommended. Browser checks need a local Chromium browser; set `BROWSER_EXECUTABLE` if necessary. Packaged files appear in `dist/ljh-vln-research-desk/`.
 
 **2026-10-31 / v0.3.0 verification:** 39 core/plugin tests, 15 shared-renderer interaction checks and 12 style checks passed. Native demo acceptance verified record persistence after plugin reload, a 9-paper weekday plan and restoration, path autodetection, a single reused desk tab and PDF resume at page 7. No full application-restart, macOS/Linux or mobile acceptance is claimed.
+
+**2026-12-13 / homepage recommendation update:** 42 core/plugin tests, 16 shared-renderer checks and 12 style checks passed. In Obsidian Desktop on Windows, saving the setting and reloading the plugin retained the pin; a temporary completion check advanced the recommendation without modifying saved reading history. No new mobile or full application-restart acceptance.
 
 [Reproduce the tests](docs/TESTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 

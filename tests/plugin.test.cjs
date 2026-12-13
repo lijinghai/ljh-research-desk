@@ -17,7 +17,7 @@ function createPlugin(saved = null) {
   vm.runInNewContext(fs.readFileSync(require.resolve('../main.js'), 'utf8'), context);
   const plugin = new context.module.exports.default();
   plugin.app = { vault: { on: name => 'vault:' + name, getFiles: () => [], getAbstractFileByPath: () => ({}) }, workspace: { on: name => 'workspace:' + name, getLeavesOfType: () => [], onLayoutReady: cb => calls.ready.push(cb) }, metadataCache: { on: name => 'cache:' + name } };
-  return { plugin, calls };
+  return { plugin, calls, TFile: obsidian.TFile };
 }
 test('plugin loads without Xove, Dataview or any other plugin dependency', async () => {
   const { plugin, calls } = createPlugin(); await plugin.onload();
@@ -60,4 +60,24 @@ test('failed persistence restores original path config and queue can recover', a
   plugin.saveData = async () => { throw new Error('disk full'); };
   await assert.rejects(plugin.savePaths({ library: 'Papers', tasks: '', notes: '', plan: '' })); assert.equal(plugin.data.paths, old);
   plugin.saveData = async () => {}; await plugin.persist();
+});
+
+test('native homepage pin validates the exact library file and rolls back on write failure', async () => {
+  const { plugin, calls, TFile } = createPlugin({ paths: { library: 'Papers' } });
+  const id = 'Papers/Topic/Example.pdf';
+  plugin.app.vault.getAbstractFileByPath = path => [id, 'Other/Example.pdf'].includes(path) ? new TFile() : undefined;
+  await plugin.onload();
+  for (const path of ['Other/Example.pdf', 'Papers/Missing.pdf', 'Papers/../Example.pdf']) {
+    await assert.rejects(plugin.savePinnedPaper(path));
+  }
+  assert.equal(calls.writes.length, 0);
+  await plugin.savePinnedPaper(id);
+  assert.equal(calls.writes[0].pinnedPaper, id);
+  const save = plugin.saveData;
+  plugin.saveData = async () => { throw new Error('disk full'); };
+  await assert.rejects(plugin.savePinnedPaper(''), /disk full/);
+  assert.equal(plugin.data.pinnedPaper, id);
+  plugin.saveData = save;
+  await plugin.savePinnedPaper('');
+  assert.equal(calls.writes[1].pinnedPaper, '');
 });

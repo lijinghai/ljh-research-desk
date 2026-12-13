@@ -1,4 +1,4 @@
-import { DeskData, Paper, PlanRow, Snapshot, ReadingRecord, STAGES, recommend, searchPapers, validateRecord, generatePlan, exportPlan, localDate } from './core';
+import { DeskData, Paper, PlanRow, Snapshot, ReadingRecord, STAGES, recommendForHome, searchPapers, validateRecord, generatePlan, exportPlan, localDate } from './core';
 
 export interface Host {
   open(path: string, page?: number | null): Promise<void>;
@@ -71,14 +71,15 @@ export function mountDesk(root: HTMLElement, snapshot: Snapshot, data: DeskData,
     if (p.diagrams[0]) row.append(button('图解 ↗', () => host.open(p.diagrams[0])));
     row.append(button('记录阅读', () => recordDialog(p), 'vln-quiet')); return row;
   }
+  const homeQueue = () => recommendForHome(snapshot.papers, focus, data.pinnedPaper);
   function renderHero() {
     hero.replaceChildren();
-    const queue = recommend(snapshot.papers, plan(), focus), p = queue[0];
+    const [p] = homeQueue();
     if (!p) {
       hero.append(el('h3', '', snapshot.papers.length ? '这条路线暂时没有待读论文' : '先连接你的文献库'), el('p', 'vln-muted', snapshot.papers.length ? '可以切换主线；旧完成记录需要本人复核，不会自动算作已读。' : '只读取指定目录中的 PDF 和 Markdown；新记录保存在本插件，不改原笔记。'), button('配置路径 / 自动识别', host.configure, 'vln-primary')); return;
     }
     const planned = plan().find(r => r.id === p.id), content = el('div', 'vln-hero-content');
-    const reason = '按论文年份 · 从新到旧';
+    const reason = p.id === data.pinnedPaper ? '手动置顶下一篇' : '按论文年份 · 从新到旧';
     const headline = el('div', 'vln-hero-headline'); headline.append(el('h2', '', p.title), button(p.page ? `接着读 · p.${p.page} →` : '打开原文，开始读 →', () => openPaper(p), 'vln-primary'));
     content.append(el('div', 'vln-eyebrow', `${focus || '学术阅读'} · ${reason}`), headline, readingBadge(p, `${p.stage} · ${p.percent === null ? '进度未登记' : p.percent + '%'}`), el('h3', '', p.position ? `停在：${p.position}${p.page ? ' · p.' + p.page : ''}` : '打开 PDF 原文（暂无可恢复的位置）'), el('p', 'vln-hero-question', '接着想：' + (planned?.question || p.question || '研究问题是什么？方法如何支撑结论？证据在哪里？')));
     const controls = actions(p); controls.append(button('记下读到哪里', () => recordDialog(p))); content.append(controls, el('p', 'vln-small vln-muted', '浏览位置不代表已经读懂或读完；AI 预备稿不计为本人已读。'));
@@ -110,7 +111,7 @@ export function mountDesk(root: HTMLElement, snapshot: Snapshot, data: DeskData,
   const twin = el('div', 'vln-twin'), recent = el('section', 'vln-recent'), next = el('section', 'vln-next'); twin.append(recent, next); surface.append(twin, stats);
   function renderNext() {
     next.replaceChildren(el('h2', '', '接下来读什么 · 为什么读'));
-    const queue = recommend(snapshot.papers, plan(), focus).slice(1, 3);
+    const queue = homeQueue().slice(1, 3);
     if (!queue.length) next.append(el('p', 'vln-muted', '先完成眼前这一篇；也可以切换研究主线。'));
     queue.forEach((p, i) => {
       const r = plan().find(r => r.id === p.id), item = el('article', 'vln-next-item');

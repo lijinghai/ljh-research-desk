@@ -32,7 +32,7 @@ const planShot = JSON.parse(call('dev:cdp','method=Page.captureScreenshot','para
 fs.writeFileSync(path.resolve('docs/images/screenshots/20-generated-plan.png'), Buffer.from(planShot.data,'base64'));
 click('恢复笔记里的计划'); await wait(500); assert.equal(run('return p.data.plan;'), null);
 click('设置'); await wait(500); click('自动识别', 'document.querySelector(".modal")');
-const paths = run('return [...document.querySelector(".modal").querySelectorAll("input[type=text]")].map(e=>e.value);');
+const paths = run('return [...document.querySelector(".modal").querySelectorAll("input[type=text]")].slice(0,4).map(e=>e.value);');
 assert.deepEqual(paths, ['Papers','Reading','Notes','Reading/reading-plan.md']);
 click('保存路径', 'document.querySelector(".modal")'); await wait(500);
 assert.equal(run('return p.data.paths.library;'), 'Papers');
